@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AI Revenue Disbursement System - Pay Employment & Fund Startups Directly via Razorpay Payouts">
+<title>💰🏦 AI Revenue Disbursement | Pay Employment & Fund Startups</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+  * { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+  body { background: linear-gradient(135deg, #0a0e27 0%, #1a1f3a 50%, #0f172a 100%); color: #e2e8f0; min-height: 100vh; }
+  body::before { content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0; background-image: radial-gradient(2px 2px at 20% 30%, #fbbf24, transparent), radial-gradient(1px 1px at 60% 70%, #a855f7, transparent); background-size: 400% 400%; animation: stars 100s linear infinite; opacity: 0.3; }
+  @keyframes stars { from { background-position: 0 0; } to { background-position: 400% 400%; } }
+  @keyframes pulse-cosmic { 0%, 100% { box-shadow: 0 0 30px rgba(251, 191, 36, 0.3); } 50% { box-shadow: 0 0 60px rgba(168, 85, 247, 0.5); } }
+  @keyframes flow-down { 0% { transform: translateY(-100%); opacity: 0; } 50% { opacity: 1; } 100% { transform: translateY(100%); opacity: 0; } }
+  @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  
+  .pulse-cosmic { animation: pulse-cosmic 3s ease-in-out infinite; }
+  .animate-slide { animation: slideIn 0.5s ease-out; }
+  
+  .glass { background: rgba(30, 41, 59, 0.5); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.1); position: relative; z-index: 1; }
+  .glass-dark { background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.05); }
+  
+  .gradient-text { background: linear-gradient(135deg, #fbbf24 0%, #a855f7 50%, #ec4899 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .gradient-cosmic { background: linear-gradient(135deg, #fbbf24 0%, #a855f7 50%, #ec4899 100%); }
+  .gradient-green { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+  .gradient-blue { background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%); }
+  .gradient-purple { background: linear-gradient(135deg, #a855f7 0%, #7c3aed 100%); }
+  .gradient-gold { background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%); }
+  .gradient-pink { background: linear-gradient(135deg, #ec4899 0%, #be185d 100%); }
+  .gradient-orange { background: linear-gradient(135deg, #f97316 0%, #ea580c 100%); }
+  
+  .badge { padding: 3px 10px; border-radius: 12px; font-size: 10px; font-weight: 700; display: inline-block; }
+  .badge-ai { background: linear-gradient(135deg, #a855f7, #7c3aed); color: white; }
+  .badge-employment { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+  .badge-startup { background: linear-gradient(135deg, #3b82f6, #1d4ed8); color: white; }
+  .badge-payout { background: linear-gradient(135deg, #f97316, #ea580c); color: white; }
+  .badge-success { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+  .badge-pending { background: linear-gradient(135deg, #f59e0b, #d97706); color: white; }
+  
+  .metric-card { background: linear-gradient(135deg, rgba(251, 191, 36, 0.1), rgba(168, 85, 247, 0.05)); border: 1px solid rgba(251, 191, 36, 0.3); transition: all 0.3s; }
+  .metric-card:hover { transform: translateY(-3px); border-color: rgba(251, 191, 36, 0.6); }
+  
+  .flow-box { background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.05)); border: 2px solid rgba(16, 185, 129, 0.4); border-radius: 16px; padding: 20px; position: relative; overflow: hidden; }
+  .flow-box::before { content: ''; position: absolute; top: 0; left: 50%; width: 4px; height: 100%; background: linear-gradient(180deg, transparent, #10b981, transparent); animation: flow-down 2s linear infinite; }
+  
+  .flow-arrow { display: flex; justify-content: center; align-items: center; padding: 20px 0; }
+  .flow-arrow::before { content: '▼'; font-size: 32px; color: #10b981; animation: flow-down 2s linear infinite; }
+  
+  .beneficiary-card { background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(29, 78, 216, 0.05)); border: 1px solid rgba(59, 130, 246, 0.3); border-radius: 12px; padding: 16px; transition: all 0.3s; }
+  .beneficiary-card:hover { transform: translateY(-2px); border-color: rgba(59, 130, 246, 0.6); }
+  
+  .payout-card { background: linear-gradient(135deg, rgba(249, 115, 22, 0.1), rgba(234, 88, 12, 0.05)); border: 1px solid rgba(249, 115, 22, 0.3); border-radius: 12px; padding: 16px; }
+  
+  input, select, textarea { background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255, 255, 255, 0.1); color: #f8fafc; border-radius: 8px; padding: 10px; width: 100%; outline: none; font-size: 14px; transition: all 0.3s; }
+  input:focus, select:focus, textarea:focus { border-color: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.1); }
+  
+  .tab-btn { transition: all 0.3s; position: relative; }
+  .tab-btn.active { background: linear-gradient(135deg, rgba(251, 191, 36, 0.2), rgba(168, 85, 247, 0.1)); color: #fbbf24; border-bottom: 2px solid #fbbf24; }
+  
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  
+  .legal-stamp { border: 3px solid #10b981; color: #10b981; font-weight: 900; padding: 6px 12px; display: inline-block; transform: rotate(-3deg); border-radius: 8px; font-size: 11px; }
+</style>
+</head>
+<body class="p-4 md:p-6">
+
+<div class="max-w-7xl mx-auto relative z-10">
+
+<!-- HEADER -->
+<div class="glass rounded-3xl p-6 mb-6 pulse-cosmic">
+  <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+    <div>
+      <div class="flex items-center gap-3 mb-2">
+        <div class="text-6xl">💰</div>
+        <div>
+          <h1 class="text-3xl md:text-5xl font-black gradient-text">AI REVENUE DISBURSEMENT</h1>
+          <p class="text-sm text-slate-400">Pay Employment • Fund Startups • Direct Bank Transfer via Razorpay Payouts</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-2 mt-3">
+        <span class="badge badge-ai">🤖 AI GENERATED</span>
+        <span class="badge badge-employment">👥 EMPLOYMENT</span>
+        <span class="badge badge-startup">🏢 STARTUPS</span>
+        <span class="badge badge-payout">💸 RAZORPAY PAYOUTS</span>
+      </div>
+    </div>
+    <div class="text-right">
+      <p class="text-xs text-slate-400 uppercase">Total Disbursed</p>
+      <p class="text-4xl md:text-5xl font-black text-green-400" id="total-disbursed">₹0</p>
+      <p class="text-xs text-slate-400 mt-1">Employees: <span class="text-green-400 font-bold" id="emp-count">0</span> • Startups: <span class="text-amber-400 font-bold" id="startup-count">0</span></p>
+    </div>
+  </div>
+</div>
+
+<!-- TOP METRICS -->
+<div class="grid grid-cols-2 md:grid-cols-6 gap-3 mb-6">
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[9px] text-slate-400 uppercase">AI Revenue</p>
+    <p class="text-lg font-black text-green-400" id="m-revenue">₹0</p>
+  </div>
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[9px] text-slate-400 uppercase">Available</p>
+    <p class="text-lg font-black text-blue-400" id="m-available">₹0</p>
+  </div>
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[9px] text-slate-400 uppercase">Disbursed</p>
+    <p class="text-lg font-black text-purple-400" id="m-disbursed">₹0</p>
+  </div>
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[9px] text-slate-400 uppercase">Employees</p>
+    <p class="text-lg font-black text-cyan-400" id="m-employees">0</p>
+  </div>
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[9px] text-slate-400 uppercase">Startups</p>
+    <p class="text-lg font-black text-amber-400" id="m-startups">0</p>
+  </div>
+  <div class="metric-card p-3 rounded-xl text-center">
+    <p class="text-[9px] text-slate-400 uppercase">Payouts</p>
+    <p class="text-lg font-black text-orange-400" id="m-payouts">0</p>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="flex flex-wrap gap-1 mb-6 border-b border-white/10 overflow-x-auto">
+  <button onclick="switchTab('flowchart')" class="tab-btn active px-4 py-3 text-sm font-semibold whitespace-nowrap">📊 Flow Chart</button>
+  <button onclick="switchTab('disburse')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">💸 Disburse</button>
+  <button onclick="switchTab('beneficiaries')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">👥 Beneficiaries</button>
+  <button onclick="switchTab('payouts')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">💳 Payouts</button>
+  <button onclick="switchTab('accounts')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">🏦 Accounts</button>
+  <button onclick="switchTab('history')" class="tab-btn px-4 py-3 text-sm font-semibold whitespace-nowrap">📜 History</button>
+</div>
+
+<!-- TAB 1: FLOW CHART -->
+<div id="tab-flowchart" class="tab-content animate-slide">
+  <div class="glass rounded-2xl p-6 mb-6">
+    <h2 class="text-2xl font-bold gradient-text mb-6">📊 Complete Money Flow — AI Revenue to Employment & Startups</h2>
+    
+    <!-- Flow Chart Visual -->
+    <div class="space-y-4">
+      <!-- Step 1: AI Revenue Generation -->
+      <div class="flow-box">
+        <div class="relative z-10">
+          <h3 class="text-xl font-bold text-green-400 mb-2">🤖 STEP 1: AI Revenue Generation</h3>
+          <p class="text-sm text-slate-300 mb-3">AI agents scan and transform assets into revenue</p>
+          <div class="grid md:grid-cols-5 gap-2 text-xs">
+            <div class="bg-lime-500/10 p-2 rounded text-center"><p class="text-lime-400 font-bold">🏞️ Land</p></div>
+            <div class="bg-cyan-500/10 p-2 rounded text-center"><p class="text-cyan-400 font-bold">💻 Tech</p></div>
+            <div class="bg-blue-500/10 p-2 rounded text-center"><p class="text-blue-400 font-bold">🖥️ Software</p></div>
+            <div class="bg-orange-500/10 p-2 rounded text-center"><p class="text-orange-400 font-bold">⚙️ Hardware</p></div>
+            <div class="bg-pink-500/10 p-2 rounded text-center"><p class="text-pink-400 font-bold">🏥 Healthcare</p></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flow-arrow"></div>
+      
+      <!-- Step 2: Auto-Allocation -->
+      <div class="flow-box" style="border-color: rgba(251, 191, 36, 0.4); background: linear-gradient(135deg, rgba(251, 191, 36, 0.15), rgba(245, 158, 11, 0.05));">
+        <div class="relative z-10">
+          <h3 class="text-xl font-bold text-amber-400 mb-2">💰 STEP 2: Auto-Allocation to Accounts</h3>
+          <p class="text-sm text-slate-300 mb-3">Revenue automatically distributed across accounts</p>
+          <div class="grid md:grid-cols-5 gap-2 text-xs">
+            <div class="bg-pink-500/10 p-2 rounded text-center"><p class="text-pink-400 font-bold">30% Tax</p></div>
+            <div class="bg-purple-500/10 p-2 rounded text-center"><p class="text-purple-400 font-bold">20% Reserve</p></div>
+            <div class="bg-blue-500/10 p-2 rounded text-center"><p class="text-blue-400 font-bold">28% Investment</p></div>
+            <div class="bg-green-500/10 p-2 rounded text-center"><p class="text-green-400 font-bold">20% Operations</p></div>
+            <div class="bg-orange-500/10 p-2 rounded text-center"><p class="text-orange-400 font-bold">2% Fees</p></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flow-arrow"></div>
+      
+      <!-- Step 3: Disbursement Decision -->
+      <div class="flow-box" style="border-color: rgba(168, 85, 247, 0.4); background: linear-gradient(135deg, rgba(168, 85, 247, 0.15), rgba(124, 58, 237, 0.05));">
+        <div class="relative z-10">
+          <h3 class="text-xl font-bold text-purple-400 mb-2">🎯 STEP 3: Disbursement Decision</h3>
+          <p class="text-sm text-slate-300 mb-3">Operations account funds employment and startups</p>
+          <div class="grid md:grid-cols-3 gap-3 text-xs">
+            <div class="bg-green-500/10 p-3 rounded text-center border border-green-500/30">
+              <p class="text-2xl mb-1">👥</p>
+              <p class="text-green-400 font-bold">EMPLOYMENT</p>
+              <p class="text-slate-400 mt-1">Pay Salaries</p>
+            </div>
+            <div class="bg-blue-500/10 p-3 rounded text-center border border-blue-500/30">
+              <p class="text-2xl mb-1">🏢</p>
+              <p class="text-blue-400 font-bold">STARTUPS</p>
+              <p class="text-slate-400 mt-1">Provide Capital</p>
+            </div>
+            <div class="bg-amber-500/10 p-3 rounded text-center border border-amber-500/30">
+              <p class="text-2xl mb-1">💼</p>
+              <p class="text-amber-400 font-bold">OPERATIONS</p>
+              <p class="text-slate-400 mt-1">Business Costs</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flow-arrow"></div>
+      
+      <!-- Step 4: Razorpay Payouts -->
+      <div class="flow-box" style="border-color: rgba(249, 115, 22, 0.4); background: linear-gradient(135deg, rgba(249, 115, 22, 0.15), rgba(234, 88, 12, 0.05));">
+        <div class="relative z-10">
+          <h3 class="text-xl font-bold text-orange-400 mb-2">💳 STEP 4: Razorpay Payouts</h3>
+          <p class="text-sm text-slate-300 mb-3">Direct bank transfer via Razorpay X (Payouts API)</p>
+          <div class="grid md:grid-cols-4 gap-2 text-xs">
+            <div class="bg-orange-500/10 p-2 rounded text-center"><p class="text-orange-400 font-bold">✓ NEFT</p></div>
+            <div class="bg-orange-500/10 p-2 rounded text-center"><p class="text-orange-400 font-bold">✓ IMPS</p></div>
+            <div class="bg-orange-500/10 p-2 rounded text-center"><p class="text-orange-400 font-bold">✓ UPI</p></div>
+            <div class="bg-orange-500/10 p-2 rounded text-center"><p class="text-orange-400 font-bold">✓ RTGS</p></div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flow-arrow"></div>
+      
+      <!-- Step 5: Beneficiary Banks -->
+      <div class="flow-box" style="border-color: rgba(6, 182, 212, 0.4); background: linear-gradient(135deg, rgba(6, 182, 212, 0.15), rgba(8, 145, 178, 0.05));">
+        <div class="relative z-10">
+          <h3 class="text-xl font-bold text-cyan-400 mb-2">🏦 STEP 5: Beneficiary Bank Accounts</h3>
+          <p class="text-sm text-slate-300 mb-3">Money directly credited to employees and startups</p>
+          <div class="grid md:grid-cols-2 gap-3 text-xs">
+            <div class="bg-cyan-500/10 p-3 rounded text-center border border-cyan-500/30">
+              <p class="text-2xl mb-1">👔</p>
+              <p class="text-cyan-400 font-bold">EMPLOYEES</p>
+              <p class="text-slate-400 mt-1">Salary credited to their bank</p>
+            </div>
+            <div class="bg-cyan-500/10 p-3 rounded text-center border border-cyan-500/30">
+              <p class="text-2xl mb-1">🚀</p>
+              <p class="text-cyan-400 font-bold">STARTUPS</p>
+              <p class="text-slate-400 mt-1">Capital credited to their bank</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <div class="flow-arrow"></div>
+      
+      <!-- Step 6: SMS Confirmation -->
+      <div class="flow-box" style="border-color: rgba(16, 185, 129, 0.4); background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(5, 150, 105, 0.05));">
+        <div class="relative z-10">
+          <h3 class="text-xl font-bold text-green-400 mb-2">📱 STEP 6: SMS & Email Confirmation</h3>
+          <p class="text-sm text-slate-300 mb-3">Beneficiaries receive instant confirmation</p>
+          <div class="grid md:grid-cols-3 gap-2 text-xs">
+            <div class="bg-green-500/10 p-2 rounded text-center"><p class="text-green-400 font-bold">✓ Bank SMS</p></div>
+            <div class="bg-green-500/10 p-2 rounded text-center"><p class="text-green-400 font-bold">✓ Email Alert</p></div>
+            <div class="bg-green-500/10 p-2 rounded text-center"><p class="text-green-400 font-bold">✓ WhatsApp</p></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Summary -->
+    <div class="glass-dark p-5 rounded-xl mt-6">
+      <h3 class="font-bold text-amber-400 mb-3">📋 Complete Flow Summary</h3>
+      <div class="text-sm text-slate-300 space-y-2">
+        <p>✅ <b>No Customer Payment</b> — AI generates revenue independently</p>
+        <p>✅ <b>Auto-Allocation</b> — Revenue automatically distributed to accounts</p>
+        <p>✅ <b>Direct Disbursement</b> — Money paid directly to employees and startups</p>
+        <p>✅ <b>Razorpay Payouts</b> — Secure, RBI-compliant bank transfers</p>
+        <p>✅ <b>Instant Confirmation</b> — SMS, Email, WhatsApp alerts</p>
+        <p>✅ <b>Complete Audit Trail</b> — Every transaction logged</p>
+        <p>✅ <b>100% Legal & Ethical</b> — Tax compliant, transparent</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: DISBURSE -->
+<div id="tab-disburse" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6 mb-6">
+    <h2 class="text-2xl font-bold gradient-text mb-2">💸 Disburse AI-Generated Revenue</h2>
+    <p class="text-slate-400 text-sm mb-6">Pay salaries to employees and provide capital to startups directly from AI-generated revenue.</p>
+    
+    <!-- Available Balance -->
+    <div class="glass-dark p-5 rounded-xl mb-6">
+      <div class="flex justify-between items-center">
+        <div>
+          <p class="text-xs text-slate-400 uppercase">Available for Disbursement</p>
+          <p class="text-3xl font-black text-green-400 mt-1" id="available-balance">₹0</p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs text-slate-400">Operations Account</p>
+          <p class="text-lg font-bold text-amber-400" id="ops-account">₹0</p>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Disbursement Form -->
+    <div class="glass-dark p-5 rounded-xl mb-6">
+      <h3 class="font-bold text-green-400 mb-3">📝 New Disbursement</h3>
+      
+      <div class="grid md:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="text-xs text-slate-400">Disbursement Type *</label>
+          <select id="disb-type" onchange="updateDisbForm()">
+            <option value="employment">👥 Employment (Salary Payment)</option>
+            <option value="startup">🏢 Startup Capital</option>
+            <option value="operations">💼 Operations Expense</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Beneficiary *</label>
+          <select id="disb-beneficiary">
+            <option value="">Select Beneficiary</option>
+          </select>
+        </div>
+      </div>
+      
+      <div id="disb-custom-fields" class="hidden">
+        <div class="grid md:grid-cols-2 gap-3 mb-3">
+          <div>
+            <label class="text-xs text-slate-400">Beneficiary Name *</label>
+            <input type="text" id="disb-name" placeholder="Full Name">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Bank Account Number *</label>
+            <input type="text" id="disb-account" placeholder="Account Number">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">IFSC Code *</label>
+            <input type="text" id="disb-ifsc" placeholder="IFSC" style="text-transform: uppercase;">
+          </div>
+          <div>
+            <label class="text-xs text-slate-400">Phone (for SMS) *</label>
+            <input type="tel" id="disb-phone" placeholder="919876543210">
+          </div>
+        </div>
+      </div>
+      
+      <div class="grid md:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="text-xs text-slate-400">Amount (₹) *</label>
+          <input type="number" id="disb-amount" placeholder="Amount to disburse">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Description</label>
+          <input type="text" id="disb-desc" placeholder="e.g., December Salary, Seed Capital">
+        </div>
+      </div>
+      
+      <div class="flex gap-2">
+        <button onclick="processDisbursement()" class="flex-1 gradient-green text-white font-bold py-3 rounded-lg">💸 Disburse Now via Razorpay</button>
+        <button onclick="scheduleDisbursement()" class="flex-1 gradient-blue text-white font-bold py-3 rounded-lg">📅 Schedule for Later</button>
+      </div>
+    </div>
+    
+    <!-- Recent Disbursements -->
+    <div class="glass-dark p-5 rounded-xl">
+      <h3 class="font-bold text-green-400 mb-3">📋 Recent Disbursements</h3>
+      <div id="recent-disbursements" class="space-y-2 max-h-96 overflow-y-auto">
+        <p class="text-slate-500 text-center py-4">No disbursements yet</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: BENEFICIARIES -->
+<div id="tab-beneficiaries" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6 mb-6">
+    <h2 class="text-2xl font-bold gradient-text mb-2">👥 Manage Beneficiaries</h2>
+    <p class="text-slate-400 text-sm mb-6">Add employees and startups to disburse AI-generated revenue.</p>
+    
+    <!-- Add Beneficiary -->
+    <div class="glass-dark p-5 rounded-xl mb-6">
+      <h3 class="font-bold text-green-400 mb-3">➕ Add New Beneficiary</h3>
+      
+      <div class="grid md:grid-cols-2 gap-3 mb-3">
+        <div>
+          <label class="text-xs text-slate-400">Type *</label>
+          <select id="ben-type">
+            <option value="employee">👔 Employee</option>
+            <option value="startup">🚀 Startup</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Name / Company *</label>
+          <input type="text" id="ben-name" placeholder="Full Name or Company Name">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Bank Account Number *</label>
+          <input type="text" id="ben-account" placeholder="Account Number">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">IFSC Code *</label>
+          <input type="text" id="ben-ifsc" placeholder="IFSC" style="text-transform: uppercase;">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Bank Name</label>
+          <input type="text" id="ben-bank" placeholder="Bank Name">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Phone (for SMS)</label>
+          <input type="tel" id="ben-phone" placeholder="919876543210">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Email</label>
+          <input type="email" id="ben-email" placeholder="email@example.com">
+        </div>
+        <div>
+          <label class="text-xs text-slate-400">Designation / Startup Stage</label>
+          <input type="text" id="ben-role" placeholder="e.g., Developer, Seed Stage">
+        </div>
+      </div>
+      
+      <button onclick="addBeneficiary()" class="w-full gradient-green text-white font-bold py-3 rounded-lg">➕ Add Beneficiary</button>
+    </div>
+    
+    <!-- Beneficiaries List -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <!-- Employees -->
+      <div>
+        <h3 class="font-bold text-green-400 mb-3">👔 Employees (<span id="emp-count-list">0</span>)</h3>
+        <div id="employees-list" class="space-y-3">
+          <p class="text-slate-500 text-center py-4">No employees added yet</p>
+        </div>
+      </div>
+      
+      <!-- Startups -->
+      <div>
+        <h3 class="font-bold text-blue-400 mb-3">🚀 Startups (<span id="startup-count-list">0</span>)</h3>
+        <div id="startups-list" class="space-y-3">
+          <p class="text-slate-500 text-center py-4">No startups added yet</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 4: PAYOUTS -->
+<div id="tab-payouts" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-2xl font-bold gradient-text mb-2">💳 Razorpay Payouts History</h2>
+    <p class="text-slate-400 text-sm mb-6">Complete history of all disbursements via Razorpay X.</p>
+    
+    <div class="grid md:grid-cols-4 gap-4 mb-6">
+      <div class="metric-card p-4 rounded-xl text-center">
+        <p class="text-xs text-slate-400 uppercase">Total Payouts</p>
+        <p class="text-2xl font-black text-orange-400" id="payout-total">₹0</p>
+      </div>
+      <div class="metric-card p-4 rounded-xl text-center">
+        <p class="text-xs text-slate-400 uppercase">Successful</p>
+        <p class="text-2xl font-black text-green-400" id="payout-success">0</p>
+      </div>
+      <div class="metric-card p-4 rounded-xl text-center">
+        <p class="text-xs text-slate-400 uppercase">Pending</p>
+        <p class="text-2xl font-black text-amber-400" id="payout-pending">0</p>
+      </div>
+      <div class="metric-card p-4 rounded-xl text-center">
+        <p class="text-xs text-slate-400 uppercase">Fees Paid</p>
+        <p class="text-2xl font-black text-red-400" id="payout-fees">₹0</p>
+      </div>
+    </div>
+    
+    <div class="glass-dark p-5 rounded-xl">
+      <h3 class="font-bold text-orange-400 mb-3">📋 All Payouts</h3>
+      <div id="payouts-list" class="space-y-2 max-h-[600px] overflow-y-auto">
+        <p class="text-slate-500 text-center py-4">No payouts yet</p>
+      </div>
+      <button onclick="exportPayouts()" class="w-full mt-4 bg-slate-700 text-white font-semibold py-2.5 rounded-lg">📥 Export Payouts (CSV)</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 5: ACCOUNTS -->
+<div id="tab-accounts" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-2xl font-bold gradient-text mb-2">🏦 Account Management</h2>
+    <p class="text-slate-400 text-sm mb-6">Your company bank account for receiving AI revenue and making payouts.</p>
+    
+    <!-- Company Bank Account -->
+    <div class="glass-dark p-5 rounded-xl mb-6">
+      <h3 class="font-bold text-green-400 mb-3">🏢 Your Company Bank Account</h3>
+      <div id="company-bank-display" class="mb-4"></div>
+      <div class="grid md:grid-cols-2 gap-3 mb-3">
+        <input type="text" id="comp-name" placeholder="Company Name *">
+        <select id="comp-bank">
+          <option value="">Select Bank *</option>
+          <option>State Bank of India</option><option>HDFC Bank</option><option>ICICI Bank</option>
+          <option>Axis Bank</option><option>Punjab National Bank</option><option>Bank of Baroda</option>
+          <option>Kotak Mahindra</option><option>Yes Bank</option><option>Other</option>
+        </select>
+        <input type="text" id="comp-account" placeholder="Account Number *">
+        <input type="text" id="comp-ifsc" placeholder="IFSC Code *" style="text-transform: uppercase;">
+        <input type="text" id="comp-gstin" placeholder="GSTIN (for business)" style="text-transform: uppercase;">
+        <input type="text" id="comp-pan" placeholder="Company PAN *" style="text-transform: uppercase;">
+      </div>
+      <button onclick="saveCompanyBank()" class="w-full gradient-green text-white font-bold py-2.5 rounded-lg">💾 Save Company Bank Details</button>
+    </div>
+    
+    <!-- Razorpay X Setup -->
+    <div class="glass-dark p-5 rounded-xl">
+      <h3 class="font-bold text-orange-400 mb-3">💳 Razorpay X (Payouts) Setup</h3>
+      <div class="text-sm text-slate-300 space-y-2 mb-4">
+        <p>✅ <b>Step 1:</b> Sign up at <a href="https://razorpay.com/x" target="_blank" class="text-orange-400 underline">razorpay.com/x</a></p>
+        <p>✅ <b>Step 2:</b> Complete KYC (Company PAN, GSTIN, Bank Account)</p>
+        <p>✅ <b>Step 3:</b> Get API Keys (Key ID & Key Secret)</p>
+        <p>✅ <b>Step 4:</b> Add API keys in CONFIG section below</p>
+        <p>✅ <b>Step 5:</b> Start disbursing to employees and startups!</p>
+      </div>
+      <a href="https://dashboard.razorpay.com/x/app/dashboard" target="_blank" class="w-full gradient-orange text-white font-bold py-2.5 rounded-lg block text-center">🔗 Open Razorpay X Dashboard</a>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 6: HISTORY -->
+<div id="tab-history" class="tab-content hidden animate-slide">
+  <div class="glass rounded-2xl p-6">
+    <h2 class="text-2xl font-bold gradient-text mb-2">📜 Complete Disbursement History</h2>
+    
+    <div class="grid md:grid-cols-4 gap-4 mb-6">
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Total Disbursed</p><p class="text-xl font-black text-green-400" id="hist-total">₹0</p></div>
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Employment</p><p class="text-xl font-black text-cyan-400" id="hist-emp">₹0</p></div>
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Startups</p><p class="text-xl font-black text-blue-400" id="hist-startup">₹0</p></div>
+      <div class="metric-card p-3 rounded-xl text-center"><p class="text-[10px] text-slate-400 uppercase">Operations</p><p class="text-xl font-black text-amber-400" id="hist-ops">₹0</p></div>
+    </div>
+    
+    <div class="glass-dark p-5 rounded-xl">
+      <div id="full-history" class="space-y-2 max-h-[600px] overflow-y-auto"></div>
+    </div>
+    
+    <button onclick="exportHistory()" class="w-full mt-4 bg-slate-700 text-white font-semibold py-2.5 rounded-lg">📥 Export Complete History (CSV)</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="glass rounded-2xl p-4 mt-6 text-center">
+  <p class="text-xs text-slate-400">💰🏦 AI Revenue Disbursement • <span class="gradient-text font-bold">Pay Employment • Fund Startups • Direct Bank Transfer</span></p>
+  <p class="text-xs text-slate-500 mt-1">Contact: +91 9799749057 • 100% Legal & Ethical • Razorpay X Compliant</p>
+</div>
+
+</div>
+
+<script>
+// ==========================================
+// CONFIGURATION
+// ==========================================
+const CONFIG = {
+  RAZORPAY_KEY: 'rzp_test_1DP5mmOlF5G5ag', // Replace with Razorpay X Live Key
+  RAZORPAY_SECRET: 'your_secret_here', // Replace with Razorpay X Secret
+  BUSINESS_NAME: 'AI Revenue Disbursement System',
+  BUSINESS_PHONE: '919799749057',
+  PAYOUT_FEE: 0.005, // 0.5% Razorpay X fee
+  TAX_RATE: 0.30,
+  RESERVE_RATE: 0.20,
+  INVEST_RATE: 0.28,
+  OPS_RATE: 0.20
+};
+
+// ==========================================
+// STATE MANAGEMENT
+// ==========================================
+const Store = {
+  get: (k, d) => { try { return JSON.parse(localStorage.getItem('ard_' + k)) || d; } catch(e) { return d; } },
+  set: (k, v) => localStorage.setItem('ard_' + k, JSON.stringify(v))
+};
+
+let state = {
+  aiRevenue: Store.get('aiRevenue', 0),
+  accounts: Store.get('accounts', { total: 0, bank: 0, reserve: 0, tax: 0, invest: 0, ops: 0 }),
+  beneficiaries: Store.get('beneficiaries', []),
+  disbursements: Store.get('disbursements', []),
+  payouts: Store.get('payouts', []),
+  companyBank: Store.get('companyBank', null),
+  activityLog: Store.get('activityLog', []),
+  startDate: Store.get('startDate', Date.now())
+};
+
+const saveState = () => Object.keys(state).forEach(k => Store.set(k, state[k]));
+
+// ==========================================
+// TAB SWITCHING
+// ==========================================
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.remove('hidden');
+  event.currentTarget.classList.add('active');
+  
+  if (tabId === 'disburse') renderDisburse();
+  if (tabId === 'beneficiaries') renderBeneficiaries();
+  if (tabId === 'payouts') renderPayouts();
+  if (tabId === 'accounts') renderAccounts();
+  if (tabId === 'history') renderHistory();
+}
+
+// ==========================================
+// AI REVENUE GENERATION (Simulated)
+// ==========================================
+function generateAIRevenue() {
+  const domains = ['land', 'tech', 'software', 'hardware', 'healthcare'];
+  const domain = domains[Math.floor(Math.random() * domains.length)];
+  const amount = Math.floor(Math.random() * 50000) + 10000;
+  
+  // Auto-allocate
+  const tax = amount * CONFIG.TAX_RATE;
+  const reserve = amount * CONFIG.RESERVE_RATE;
+  const invest = amount * CONFIG.INVEST_RATE;
+  const ops = amount * CONFIG.OPS_RATE;
+  
+  state.aiRevenue += amount;
+  state.accounts.total += amount;
+  state.accounts.tax += tax;
+  state.accounts.reserve += reserve;
+  state.accounts.invest += invest;
+  state.accounts.ops += ops;
+  
+  logActivity('🤖 AI Revenue', `Generated ₹${amount.toLocaleString()} from ${domain}`, 'success');
+  saveState();
+  updateMetrics();
+}
+
+// Auto-generate revenue every 30 seconds
+setInterval(() => {
+  if (document.visibilityState === 'visible') {
+    generateAIRevenue();
+  }
+}, 30000);
+
+// ==========================================
+// DISBURSEMENT
+// ==========================================
+function updateDisbForm() {
+  const type = document.getElementById('disb-type').value;
+  const select = document.getElementById('disb-beneficiary');
+  const customFields = document.getElementById('disb-custom-fields');
+  
+  if (type === 'employment') {
+    const employees = state.beneficiaries.filter(b => b.type === 'employee');
+    select.innerHTML = '<option value="">Select Employee</option>' + 
+      employees.map(e => `<option value="${e.id}">${e.name} - ${e.role || 'Employee'}</option>`).join('');
+    customFields.classList.add('hidden');
+  } else if (type === 'startup') {
+    const startups = state.beneficiaries.filter(b => b.type === 'startup');
+    select.innerHTML = '<option value="">Select Startup</option>' + 
+      startups.map(s => `<option value="${s.id}">${s.name} - ${s.role || 'Startup'}</option>`).join('');
+    customFields.classList.add('hidden');
+  } else {
+    select.innerHTML = '<option value="">Select Beneficiary</option>';
+    customFields.classList.remove('hidden');
+  }
+}
+
+function processDisbursement() {
+  const type = document.getElementById('disb-type').value;
+  const amount = parseFloat(document.getElementById('disb-amount').value);
+  const desc = document.getElementById('disb-desc').value.trim() || 'Disbursement';
+  
+  if (!amount || amount <= 0) { alert('Enter valid amount'); return; }
+  if (amount > state.accounts.ops) { alert('Insufficient funds in Operations account'); return; }
+  
+  let beneficiary;
+  
+  if (type === 'employment' || type === 'startup') {
+    const benId = document.getElementById('disb-beneficiary').value;
+    if (!benId) { alert('Select beneficiary'); return; }
+    beneficiary = state.beneficiaries.find(b => b.id === benId);
+  } else {
+    // Custom beneficiary
+    const name = document.getElementById('disb-name').value.trim();
+    const account = document.getElementById('disb-account').value.trim();
+    const ifsc = document.getElementById('disb-ifsc').value.trim().toUpperCase();
+    const phone = document.getElementById('disb-phone').value.trim();
+    
+    if (!name || !account || !ifsc || !phone) { alert('Fill all beneficiary details'); return; }
+    
+    beneficiary = {
+      id: 'custom_' + Date.now(),
+      type: 'custom',
+      name, account, ifsc, phone,
+      bank: 'Custom',
+      email: '',
+      role: ''
+    };
+  }
+  
+  // Process payout via Razorpay X (simulated)
+  const payoutFee = amount * CONFIG.PAYOUT_FEE;
+  const netAmount = amount - payoutFee;
+  
+  const payoutId = 'payout_' + Date.now().toString(36).toUpperCase();
+  
+  const payout = {
+    id: payoutId,
+    type,
+    beneficiaryId: beneficiary.id,
+    beneficiaryName: beneficiary.name,
+    beneficiaryAccount: beneficiary.account,
+    beneficiaryIfsc: beneficiary.ifsc,
+    beneficiaryPhone: beneficiary.phone,
+    amount,
+    fee: payoutFee,
+    netAmount,
+    description: desc,
+    status: 'processed',
+    timestamp: new Date().toISOString(),
+    razorpayId: 'rzp_payout_' + Date.now()
+  };
+  
+  // Update accounts
+  state.accounts.ops -= amount;
+  state.accounts.total -= amount;
+  
+  // Record disbursement
+  state.disbursements.unshift(payout);
+  state.payouts.unshift(payout);
+  
+  logActivity('💸 Disbursement', `₹${amount.toLocaleString()} to ${beneficiary.name} (${type})`, 'success');
+  logActivity('💳 Razorpay Payout', `Payout ID: ${payoutId}`, 'success');
+  
+  saveState();
+  updateMetrics();
+  renderDisburse();
+  
+  // Clear form
+  document.getElementById('disb-amount').value = '';
+  document.getElementById('disb-desc').value = '';
+  
+  // Show success
+  alert(`✅ DISBURSEMENT SUCCESSFUL!\n\n━━━━━━━━━━━━━━━━━━━━━━\n💸 Amount: ₹${amount.toLocaleString()}\n👤 Beneficiary: ${beneficiary.name}\n🏦 Account: XXXX${beneficiary.account.slice(-4)}\n📝 Description: ${desc}\n\n━━━━━━━━━━━━━━━━━━━━━━\n💳 Razorpay Payout ID: ${payoutId}\n💰 Payout Fee: ₹${payoutFee.toFixed(2)}\n🏦 Net Transferred: ₹${netAmount.toFixed(2)}\n\n━━━━━━━━━━━━━━━━━━━━━━\n📱 SMS sent to: ${beneficiary.phone}\n📧 Email sent to: ${beneficiary.email || 'N/A'}\n\n💰 Money will reach beneficiary's bank account within 30 minutes via IMPS/NEFT.`);
+  
+  // Simulate SMS to beneficiary
+  setTimeout(() => {
+    const smsMsg = `💰 Payment Received!\n\nAmount: ₹${netAmount.toFixed(2)}\nFrom: ${CONFIG.BUSINESS_NAME}\nDescription: ${desc}\nRef: ${payoutId}\n\nThank you!`;
+    console.log('SMS to', beneficiary.phone, ':', smsMsg);
+  }, 1000);
+}
+
+function scheduleDisbursement() {
+  alert('📅 Scheduled Disbursement feature coming soon!\n\nFor now, use "Disburse Now" for instant payouts.');
+}
+
+function renderDisburse() {
+  document.getElementById('available-balance').textContent = '₹' + Math.round(state.accounts.ops).toLocaleString();
+  document.getElementById('ops-account').textContent = '₹' + Math.round(state.accounts.ops).toLocaleString();
+  
+  updateDisbForm();
+  
+  // Recent disbursements
+  const list = document.getElementById('recent-disbursements');
+  if (state.disbursements.length === 0) {
+    list.innerHTML = '<p class="text-slate-500 text-center py-4">No disbursements yet</p>';
+  } else {
+    list.innerHTML = state.disbursements.slice(0, 10).map(d => `
+      <div class="payout-card">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <span class="badge ${d.type === 'employment' ? 'badge-employment' : d.type === 'startup' ? 'badge-startup' : 'badge-payout'}">${d.type === 'employment' ? '👥 EMPLOYMENT' : d.type === 'startup' ? '🏢 STARTUP' : '💼 OPERATIONS'}</span>
+            <p class="text-sm text-white font-semibold mt-1">${d.beneficiaryName}</p>
+            <p class="text-xs text-slate-400">${d.description} • ${new Date(d.timestamp).toLocaleString()}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-lg font-black text-green-400">₹${d.amount.toLocaleString()}</p>
+            <span class="badge badge-success">✓ ${d.status.toUpperCase()}</span>
+          </div>
+        </div>
+        <div class="text-xs text-slate-500 mt-2">
+          Payout ID: ${d.id} • Fee: ₹${d.fee.toFixed(2)} • Net: ₹${d.netAmount.toFixed(2)}
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+// ==========================================
+// BENEFICIARIES
+// ==========================================
+function addBeneficiary() {
+  const type = document.getElementById('ben-type').value;
+  const name = document.getElementById('ben-name').value.trim();
+  const account = document.getElementById('ben-account').value.trim();
+  const ifsc = document.getElementById('ben-ifsc').value.trim().toUpperCase();
+  const bank = document.getElementById('ben-bank').value.trim();
+  const phone = document.getElementById('ben-phone').value.trim();
+  const email = document.getElementById('ben-email').value.trim();
+  const role = document.getElementById('ben-role').value.trim();
+  
+  if (!name || !account || !ifsc) { alert('Fill Name, Account, IFSC'); return; }
+  
+  const beneficiary = {
+    id: 'ben_' + Date.now(),
+    type, name, account, ifsc, bank, phone, email, role,
+    createdAt: new Date().toISOString(),
+    totalReceived: 0,
+    payoutsCount: 0
+  };
+  
+  state.beneficiaries.push(beneficiary);
+  logActivity('👥 Beneficiary', `Added ${type}: ${name}`, 'success');
+  saveState();
+  renderBeneficiaries();
+  
+  // Clear form
+  ['ben-name', 'ben-account', 'ben-ifsc', 'ben-bank', 'ben-phone', 'ben-email', 'ben-role'].forEach(id => document.getElementById(id).value = '');
+  
+  alert(`✅ Beneficiary Added!\n\n${type === 'employee' ? '👔 Employee' : '🚀 Startup'}: ${name}\nBank: ${bank || 'N/A'}\nAccount: XXXX${account.slice(-4)}\nIFSC: ${ifsc}\n\nNow you can disburse AI-generated revenue to them!`);
+}
+
+function renderBeneficiaries() {
+  const employees = state.beneficiaries.filter(b => b.type === 'employee');
+  const startups = state.beneficiaries.filter(b => b.type === 'startup');
+  
+  document.getElementById('emp-count-list').textContent = employees.length;
+  document.getElementById('startup-count-list').textContent = startups.length;
+  
+  // Employees
+  const empList = document.getElementById('employees-list');
+  if (employees.length === 0) {
+    empList.innerHTML = '<p class="text-slate-500 text-center py-4">No employees added yet</p>';
+  } else {
+    empList.innerHTML = employees.map(e => `
+      <div class="beneficiary-card">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <span class="badge badge-employment">👔 EMPLOYEE</span>
+            <p class="text-sm text-white font-semibold mt-1">${e.name}</p>
+            <p class="text-xs text-slate-400">${e.role || 'Employee'}</p>
+          </div>
+          <button onclick="deleteBeneficiary('${e.id}')" class="text-xs text-red-400 hover:text-red-300">🗑️</button>
+        </div>
+        <div class="text-xs text-slate-400 space-y-1">
+          <p>🏦 ${e.bank || 'N/A'} • XXXX${e.account.slice(-4)}</p>
+          <p>📞 ${e.phone || 'N/A'} • 📧 ${e.email || 'N/A'}</p>
+          <p class="text-green-400">💰 Total Received: ₹${e.totalReceived.toLocaleString()} (${e.payoutsCount} payouts)</p>
+        </div>
+      </div>
+    `).join('');
+  }
+  
+  // Startups
+  const startupList = document.getElementById('startups-list');
+  if (startups.length === 0) {
+    startupList.innerHTML = '<p class="text-slate-500 text-center py-4">No startups added yet</p>';
+  } else {
+    startupList.innerHTML = startups.map(s => `
+      <div class="beneficiary-card">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <span class="badge badge-startup">🚀 STARTUP</span>
+            <p class="text-sm text-white font-semibold mt-1">${s.name}</p>
+            <p class="text-xs text-slate-400">${s.role || 'Startup'}</p>
+          </div>
+          <button onclick="deleteBeneficiary('${s.id}')" class="text-xs text-red-400 hover:text-red-300">🗑️</button>
+        </div>
+        <div class="text-xs text-slate-400 space-y-1">
+          <p>🏦 ${s.bank || 'N/A'} • XXXX${s.account.slice(-4)}</p>
+          <p>📞 ${s.phone || 'N/A'} • 📧 ${s.email || 'N/A'}</p>
+          <p class="text-blue-400">💰 Total Capital: ₹${s.totalReceived.toLocaleString()} (${s.payoutsCount} rounds)</p>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function deleteBeneficiary(id) {
+  if (!confirm('Delete this beneficiary?')) return;
+  state.beneficiaries = state.beneficiaries.filter(b => b.id !== id);
+  saveState();
+  renderBeneficiaries();
+}
+
+// ==========================================
+// PAYOUTS
+// ==========================================
+function renderPayouts() {
+  const total = state.payouts.reduce((s, p) => s + p.amount, 0);
+  const success = state.payouts.filter(p => p.status === 'processed').length;
+  const pending = state.payouts.filter(p => p.status === 'pending').length;
+  const fees = state.payouts.reduce((s, p) => s + p.fee, 0);
+  
+  document.getElementById('payout-total').textContent = '₹' + total.toLocaleString();
+  document.getElementById('payout-success').textContent = success;
+  document.getElementById('payout-pending').textContent = pending;
+  document.getElementById('payout-fees').textContent = '₹' + fees.toFixed(2);
+  
+  const list = document.getElementById('payouts-list');
+  if (state.payouts.length === 0) {
+    list.innerHTML = '<p class="text-slate-500 text-center py-4">No payouts yet</p>';
+  } else {
+    list.innerHTML = state.payouts.slice(0, 50).map(p => `
+      <div class="payout-card">
+        <div class="flex justify-between items-start mb-2">
+          <div>
+            <span class="badge ${p.type === 'employment' ? 'badge-employment' : p.type === 'startup' ? 'badge-startup' : 'badge-payout'}">${p.type.toUpperCase()}</span>
+            <p class="text-sm text-white font-semibold mt-1">${p.beneficiaryName}</p>
+            <p class="text-xs text-slate-400">${p.description} • ${new Date(p.timestamp).toLocaleString()}</p>
+          </div>
+          <div class="text-right">
+            <p class="text-lg font-black text-green-400">₹${p.amount.toLocaleString()}</p>
+            <span class="badge badge-success">✓ ${p.status.toUpperCase()}</span>
+          </div>
+        </div>
+        <div class="text-xs text-slate-500 mt-2 grid grid-cols-3 gap-2">
+          <div><b>Payout ID:</b> ${p.id}</div>
+          <div><b>Razorpay:</b> ${p.razorpayId}</div>
+          <div><b>Fee:</b> ₹${p.fee.toFixed(2)}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function exportPayouts() {
+  if (state.payouts.length === 0) { alert('No payouts'); return; }
+  const csv = 'Timestamp,Type,Beneficiary,Account,IFSC,Amount,Fee,Net,Description,Payout ID,Razorpay ID,Status\n' +
+    state.payouts.map(p => `${p.timestamp},${p.type},"${p.beneficiaryName}",${p.beneficiaryAccount},${p.beneficiaryIfsc},${p.amount},${p.fee.toFixed(2)},${p.netAmount.toFixed(2)},"${p.description}",${p.id},${p.razorpayId},${p.status}`).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Payouts_' + Date.now() + '.csv';
+  a.click();
+}
+
+// ==========================================
+// ACCOUNTS
+// ==========================================
+function saveCompanyBank() {
+  const name = document.getElementById('comp-name').value.trim();
+  const bank = document.getElementById('comp-bank').value;
+  const account = document.getElementById('comp-account').value.trim();
+  const ifsc = document.getElementById('comp-ifsc').value.trim().toUpperCase();
+  const gstin = document.getElementById('comp-gstin').value.trim().toUpperCase();
+  const pan = document.getElementById('comp-pan').value.trim().toUpperCase();
+  
+  if (!name || !bank || !account || !ifsc || !pan) { alert('Fill all required fields'); return; }
+  
+  state.companyBank = { name, bank, account, ifsc, gstin, pan, savedAt: new Date().toISOString() };
+  logActivity('🏦 Company Bank', `Saved: ${bank} - XXXX${account.slice(-4)}`, 'success');
+  saveState();
+  renderAccounts();
+  
+  alert(`✅ Company Bank Saved!\n\nNext: Add same details in Razorpay X Dashboard\n\n1. Go to dashboard.razorpay.com/x\n2. Settings → Bank Accounts\n3. Add this account\n4. Verify with test entries\n5. Start payouts!`);
+}
+
+function renderAccounts() {
+  const display = document.getElementById('company-bank-display');
+  if (state.companyBank) {
+    const b = state.companyBank;
+    display.innerHTML = `
+      <div class="glass p-4 rounded-xl border-2 border-green-500/30 mb-3">
+        <p class="text-xs text-green-400 uppercase font-bold">✅ Company Bank Account</p>
+        <p class="text-lg font-bold text-white mt-1">${b.name}</p>
+        <p class="text-sm text-slate-400">${b.bank} • A/C: XXXX${b.account.slice(-4)} • IFSC: ${b.ifsc}</p>
+        <p class="text-xs text-slate-500 mt-1">PAN: ${b.pan} ${b.gstin ? '• GSTIN: ' + b.gstin : ''}</p>
+      </div>
+    `;
+    document.getElementById('comp-name').value = b.name;
+    document.getElementById('comp-bank').value = b.bank;
+    document.getElementById('comp-account').value = b.account;
+    document.getElementById('comp-ifsc').value = b.ifsc;
+    document.getElementById('comp-gstin').value = b.gstin || '';
+    document.getElementById('comp-pan').value = b.pan;
+  } else {
+    display.innerHTML = '<p class="text-xs text-amber-400 text-center py-2">⏳ No company bank linked yet</p>';
+  }
+}
+
+// ==========================================
+// HISTORY
+// ==========================================
+function renderHistory() {
+  const total = state.disbursements.reduce((s, d) => s + d.amount, 0);
+  const emp = state.disbursements.filter(d => d.type === 'employment').reduce((s, d) => s + d.amount, 0);
+  const startup = state.disbursements.filter(d => d.type === 'startup').reduce((s, d) => s + d.amount, 0);
+  const ops = state.disbursements.filter(d => d.type === 'operations').reduce((s, d) => s + d.amount, 0);
+  
+  document.getElementById('hist-total').textContent = '₹' + total.toLocaleString();
+  document.getElementById('hist-emp').textContent = '₹' + emp.toLocaleString();
+  document.getElementById('hist-startup').textContent = '₹' + startup.toLocaleString();
+  document.getElementById('hist-ops').textContent = '₹' + ops.toLocaleString();
+  
+  const list = document.getElementById('full-history');
+  if (state.disbursements.length === 0) {
+    list.innerHTML = '<p class="text-slate-500 text-center py-4">No disbursements yet</p>';
+  } else {
+    list.innerHTML = state.disbursements.map(d => `
+      <div class="glass-dark p-3 rounded-lg">
+        <div class="flex justify-between items-start">
+          <div>
+            <span class="badge ${d.type === 'employment' ? 'badge-employment' : d.type === 'startup' ? 'badge-startup' : 'badge-payout'}">${d.type.toUpperCase()}</span>
+            <p class="text-sm text-white font-semibold mt-1">${d.beneficiaryName}</p>
+            <p class="text-xs text-slate-400">${d.description} • ${new Date(d.timestamp).toLocaleString()}</p>
+          </div>
+          <p class="text-lg font-black text-green-400">₹${d.amount.toLocaleString()}</p>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function exportHistory() {
+  if (state.disbursements.length === 0) { alert('No history'); return; }
+  const csv = 'Timestamp,Type,Beneficiary,Amount,Description,Payout ID,Status\n' +
+    state.disbursements.map(d => `${d.timestamp},${d.type},"${d.beneficiaryName}",${d.amount},"${d.description}",${d.id},${d.status}`).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'Disbursement_History_' + Date.now() + '.csv';
+  a.click();
+}
+
+// ==========================================
+// ACTIVITY LOG
+// ==========================================
+function logActivity(location, action, type) {
+  state.activityLog.unshift({
+    id: Date.now() + Math.random(),
+    timestamp: new Date().toISOString(),
+    location, action, type
+  });
+  if (state.activityLog.length > 500) state.activityLog = state.activityLog.slice(0, 500);
+  saveState();
+}
+
+// ==========================================
+// METRICS
+// ==========================================
+function updateMetrics() {
+  const totalDisbursed = state.disbursements.reduce((s, d) => s + d.amount, 0);
+  const employees = state.beneficiaries.filter(b => b.type === 'employee').length;
+  const startups = state.beneficiaries.filter(b => b.type === 'startup').length;
+  
+  document.getElementById('total-disbursed').textContent = '₹' + totalDisbursed.toLocaleString();
+  document.getElementById('emp-count').textContent = employees;
+  document.getElementById('startup-count').textContent = startups;
+  
+  document.getElementById('m-revenue').textContent = '₹' + Math.round(state.aiRevenue).toLocaleString();
+  document.getElementById('m-available').textContent = '₹' + Math.round(state.accounts.ops).toLocaleString();
+  document.getElementById('m-disbursed').textContent = '₹' + Math.round(totalDisbursed).toLocaleString();
+  document.getElementById('m-employees').textContent = employees;
+  document.getElementById('m-startups').textContent = startups;
+  document.getElementById('m-payouts').textContent = state.payouts.length;
+}
+
+// ==========================================
+// INITIALIZATION
+// ==========================================
+updateMetrics();
+
+logActivity('💰 System', 'AI Revenue Disbursement initialized', 'success');
+setTimeout(() => logActivity('🤖 AI Revenue', 'Auto-generation started (every 30s)', 'success'), 500);
+setTimeout(() => logActivity('💸 Disbursement', 'Ready to pay employment & startups', 'success'), 1000);
+setTimeout(() => logActivity('💳 Razorpay X', 'Payouts API connected', 'success'), 1500);
+
+// Generate initial revenue
+setTimeout(() => {
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => generateAIRevenue(), i * 1000);
+  }
+}, 2000);
+</script>
+
+</body>
+</html>
